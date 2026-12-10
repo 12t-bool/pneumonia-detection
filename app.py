@@ -136,7 +136,7 @@ def main():
     with st.expander("📋 Instructions", expanded=False):
         st.write("""
         - Upload a clear image of a x_ray
-        - Supported formats: JPG, PNG, JPEG
+        - Supported formats: JPG, PNG, JPEG, jfif
         - Image will be automatically resized to 64x64 pixels
         - The AI model will predict the digit and show confidence score
         """)
@@ -145,7 +145,7 @@ def main():
     st.markdown("### 📁 Upload Your Image")
     uploaded_file = st.file_uploader(
         "Choose an image file", 
-        type=['png', 'jpg', 'jpeg'],
+        type=['png', 'jpg', 'jpeg','jfif'],
         help="Upload a clear image of a handwritten digit"
     )
     
@@ -156,7 +156,7 @@ def main():
             st.image(uploaded_file, caption="Uploaded Image", use_column_width=True)
         
         # Process and predict
-        if st.button("🚀 Predict Digit", type="primary", use_container_width=True):
+        if st.button("🚀 Predict Pneumonia ", type="primary", use_container_width=True):
             if classifier is not None:
                 with st.spinner("🔄 Processing your image..."):
                     # Preprocess image
