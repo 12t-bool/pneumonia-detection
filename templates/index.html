@@ -1,9 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digit Recognition App</title>
+    <title>DigitAI | Handwritten Digit Recognition</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
         * {
             margin: 0;
@@ -11,62 +17,174 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg: #080d19;
+            --surface: #111a2c;
+            --surface-light: #172238;
+            --border: rgba(255,255,255,0.09);
+            --primary: #818cf8;
+            --secondary: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(ellipse at 15% 10%, rgba(99,102,241,0.13), transparent 35%),
+                radial-gradient(ellipse at 85% 90%, rgba(56,189,248,0.08), transparent 35%),
+                var(--bg);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            color: var(--text);
+            padding: 35px 20px;
         }
 
         .container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            padding: 40px;
-            max-width: 600px;
-            width: 100%;
-            text-align: center;
-            transition: transform 0.3s ease;
+            max-width: 850px;
+            margin: auto;
+            background: rgba(17,26,44,0.88);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 42px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+            backdrop-filter: blur(20px);
         }
 
-        .container:hover {
-            transform: translateY(-5px);
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 17px;
+            font-size: 27px;
+            background: linear-gradient(135deg, #6366f1, #38bdf8);
+            box-shadow: 0 8px 30px rgba(99,102,241,0.3);
+        }
+
+        .tag {
+            display: inline-block;
+            color: #a5b4fc;
+            background: rgba(129,140,248,0.1);
+            border: 1px solid rgba(129,140,248,0.2);
+            padding: 7px 13px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 17px;
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 2.5rem;
-            font-weight: 700;
+            font-size: clamp(28px, 5vw, 40px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 12px;
+        }
+
+        h1 span {
+            background: linear-gradient(90deg, #818cf8, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 1.1rem;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+            max-width: 530px;
+            margin: auto;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 30px 0;
+        }
+
+        .section-heading {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .instructions {
+            background: rgba(129,140,248,0.06);
+            border: 1px solid rgba(129,140,248,0.15);
+            padding: 22px;
+            border-radius: 15px;
+            margin-bottom: 28px;
+        }
+
+        .instructions h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #c7d2fe;
+        }
+
+        .instructions ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .instructions li {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            padding-left: 19px;
+            position: relative;
+        }
+
+        .instructions li::before {
+            content: "✓";
+            color: #818cf8;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
         }
 
         .upload-section {
-            margin: 30px 0;
-            padding: 20px;
-            border: 2px dashed #ddd;
-            border-radius: 15px;
+            border: 1.5px dashed rgba(129,140,248,0.4);
+            border-radius: 18px;
+            background: rgba(99,102,241,0.035);
+            padding: 35px 20px;
+            text-align: center;
             transition: all 0.3s ease;
         }
 
         .upload-section:hover {
-            border-color: #667eea;
-            background: rgba(102, 126, 234, 0.05);
+            border-color: var(--primary);
+            background: rgba(99,102,241,0.09);
+        }
+
+        .upload-icon {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .upload-section h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .upload-section p {
+            font-size: 12px;
+            color: var(--muted);
         }
 
         .file-input-wrapper {
             position: relative;
             display: inline-block;
-            margin: 20px 0;
+            margin-top: 23px;
         }
 
         .file-input {
@@ -75,85 +193,120 @@
             width: 100%;
             height: 100%;
             cursor: pointer;
+            left: 0;
+            top: 0;
         }
 
         .file-input-button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px 30px;
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
             display: inline-block;
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            padding: 13px 24px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 6px 20px rgba(99,102,241,0.2);
         }
 
         .file-input-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 10px 25px rgba(99,102,241,0.3);
         }
 
         .file-name {
-            margin: 15px 0;
-            font-weight: 600;
-            color: #333;
-        }
-
-        .submit-btn {
-            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
-            color: white;
-            padding: 15px 40px;
-            border: none;
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 20px;
-            box-shadow: 0 8px 25px rgba(86, 171, 47, 0.3);
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 35px rgba(86, 171, 47, 0.4);
-        }
-
-        .submit-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
+            margin-top: 17px;
+            font-size: 12px;
+            color: #a5b4fc;
+            overflow-wrap: anywhere;
         }
 
         .preview-section {
-            margin: 30px 0;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 15px;
             display: none;
+            margin-top: 25px;
+            padding: 23px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            text-align: center;
         }
 
         .preview-section.show {
             display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        .preview-section h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
         }
 
         .preview-image {
             max-width: 200px;
             max-height: 200px;
-            border-radius: 10px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-            margin: 15px 0;
+            object-fit: contain;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: white;
+            padding: 8px;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6366f1, #0ea5e9);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(99,102,241,0.2);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(99,102,241,0.35);
+        }
+
+        .submit-btn:disabled {
+            background: #334155;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .spinner {
+            width: 38px;
+            height: 38px;
+            border: 3px solid #29354b;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 14px;
         }
 
         .result-section {
-            margin: 30px 0;
-            padding: 25px;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            border-radius: 15px;
             display: none;
+            margin-top: 30px;
+            padding: 28px;
+            text-align: center;
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(16,185,129,0.12), rgba(56,189,248,0.06));
+            border: 1px solid rgba(16,185,129,0.25);
         }
 
         .result-section.show {
@@ -161,134 +314,208 @@
             animation: slideIn 0.5s ease;
         }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        .result-label {
+            color: #6ee7b7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
 
         .prediction-result {
-            font-size: 3rem;
-            font-weight: bold;
+            font-size: 75px;
+            font-weight: 800;
             margin: 15px 0;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #6ee7b7;
+            text-shadow: 0 0 30px rgba(16,185,129,0.2);
+        }
+
+        .result-section p {
+            font-size: 13px;
+            color: #cbd5e1;
         }
 
         .error-section {
-            margin: 20px 0;
-            padding: 15px;
-            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
-            color: white;
-            border-radius: 10px;
             display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 13px;
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #fca5a5;
+            font-size: 13px;
         }
 
         .error-section.show {
             display: block;
         }
 
-        .loading {
-            display: none;
-            margin: 20px 0;
+        .error-section h3 {
+            margin-bottom: 8px;
+            font-size: 14px;
         }
 
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 11px;
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to { transform: rotate(360deg); }
         }
 
-        .instructions {
-            background: rgba(102, 126, 234, 0.1);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-            color: #555;
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .instructions h3 {
-            color: #333;
-            margin-bottom: 10px;
-        }
+        @media(max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
 
-        .instructions ul {
-            text-align: left;
-            margin: 10px 0;
-        }
+            .container {
+                padding: 25px 18px;
+                border-radius: 18px;
+            }
 
-        .instructions li {
-            margin: 5px 0;
+            .instructions ul {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 29px;
+            }
+
+            .upload-section {
+                padding: 28px 12px;
+            }
         }
     </style>
 </head>
+
 <body>
+
     <div class="container">
-        <h1>🔢 Digit Recognition</h1>
-        <p class="subtitle">Upload an image of a handwritten digit (0-9) and get instant AI-powered recognition!</p>
+
+        <header class="header">
+            <div class="logo">✦</div>
+            <div class="tag">ARTIFICIAL INTELLIGENCE · CNN</div>
+
+            <h1>Digit<span>AI</span> Recognition</h1>
+
+            <p class="subtitle">
+               Transform chest X-rays into intelligent predictions.
+
+Upload a chest X-ray and let our Convolutional Neural Network (CNN) analyze the image to identify patterns associated with pneumonia in seconds.
+More premium / futuristic
+See beyond the X-ray. Discover the power of AI.
+            </p>
+        </header>
+
+        <div class="divider"></div>
 
         <div class="instructions">
-            <h3>📋 Instructions:</h3>
+            <h3>Before you upload</h3>
             <ul>
-                <li>Upload a clear image of a single handwritten digit</li>
-                <li>Supported formats: JPG, PNG, GIF</li>
-                <li>Best results with dark digits on light backgrounds</li>
-                <li>Image will be automatically resized to 64x64 pixels</li>
+                <li>Upload a clear image of one handwritten digit.</li>
+                <li>Supported formats: JPG, PNG, GIF.</li>
+                <li>Dark digits on light backgrounds work best.</li>
+                <li>Image will be resized to 64 × 64 pixels.</li>
             </ul>
         </div>
 
         <form id="uploadForm" method="POST" enctype="multipart/form-data">
+
+            <div class="section-heading">Upload your image</div>
+
             <div class="upload-section">
+
+                <div class="upload-icon">☁</div>
+
+                <h3>Drop your image here</h3>
+
+                <p>or browse files from your device</p>
+
                 <div class="file-input-wrapper">
-                    <input type="file" name="image" id="imageInput" class="file-input" accept="image/*" required>
+
+                    <input
+                        type="file"
+                        name="image"
+                        id="imageInput"
+                        class="file-input"
+                        accept="image/*"
+                        required
+                    >
+
                     <label for="imageInput" class="file-input-button">
-                        📁 Choose Image File
+                        + Choose Image
                     </label>
+
                 </div>
+
                 <div id="fileName" class="file-name"></div>
+
             </div>
 
             <div id="previewSection" class="preview-section">
-                <h3>📸 Image Preview:</h3>
-                <img id="previewImage" class="preview-image" alt="Preview">
+
+                <h3>Image Preview</h3>
+
+                <img
+                    id="previewImage"
+                    class="preview-image"
+                    alt="Preview"
+                >
+
             </div>
 
             <button type="submit" class="submit-btn" id="submitBtn" disabled>
-                🚀 Predict Digit
+                Analyze Image →
             </button>
+
         </form>
 
         <div id="loading" class="loading">
             <div class="spinner"></div>
-            <p>Processing your image...</p>
+            <p>Neural network is analyzing your image...</p>
         </div>
 
         <!-- Error Section -->
-        
+
+        {% if error %}
         <div class="error-section show">
-            <h3>❌ Error:</h3>
+            <h3>⚠ Something went wrong</h3>
             <p>{{ error }}</p>
         </div>
-        
+        {% endif %}
 
         <!-- Result Section -->
-       
-        <div class="result-section show">
-            <h3>🎯 Prediction Result:</h3>
-            <div class="prediction-result">{{ prediction }}</div>
-            <p>The AI model predicts this digit is: <strong>{{ prediction }}</strong></p>
-        </div>
-        
 
-    
-      
+        {% if prediction is not none and prediction != '' %}
+        <div class="result-section show">
+
+            <div class="result-label">Prediction Complete</div>
+
+            <div class="prediction-result">{{ prediction }}</div>
+
+            <p>Our AI model predicts this handwritten digit is <strong>{{ prediction }}</strong>.</p>
+
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            Powered by Convolutional Neural Networks (CNN) · DigitAI
+        </div>
+
     </div>
 
     <script>
@@ -303,17 +530,20 @@
         // Handle file selection
         imageInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
+
             if (file) {
                 fileName.textContent = `Selected: ${file.name}`;
                 submitBtn.disabled = false;
-                
-                // Show preview
+
                 const reader = new FileReader();
+
                 reader.onload = function(e) {
                     previewImage.src = e.target.result;
                     previewSection.classList.add('show');
                 };
+
                 reader.readAsDataURL(file);
+
             } else {
                 fileName.textContent = '';
                 submitBtn.disabled = true;
@@ -329,27 +559,29 @@
 
         // Drag and drop functionality
         const uploadSection = document.querySelector('.upload-section');
-        
+
         uploadSection.addEventListener('dragover', function(e) {
             e.preventDefault();
-            uploadSection.style.borderColor = '#667eea';
-            uploadSection.style.background = 'rgba(102, 126, 234, 0.1)';
+            uploadSection.style.borderColor = '#818cf8';
+            uploadSection.style.background = 'rgba(99,102,241,0.12)';
         });
 
         uploadSection.addEventListener('dragleave', function(e) {
             e.preventDefault();
-            uploadSection.style.borderColor = '#ddd';
-            uploadSection.style.background = 'transparent';
+            uploadSection.style.borderColor = 'rgba(129,140,248,0.4)';
+            uploadSection.style.background = 'rgba(99,102,241,0.035)';
         });
 
         uploadSection.addEventListener('drop', function(e) {
             e.preventDefault();
-            uploadSection.style.borderColor = '#ddd';
-            uploadSection.style.background = 'transparent';
-            
+            uploadSection.style.borderColor = 'rgba(129,140,248,0.4)';
+            uploadSection.style.background = 'rgba(99,102,241,0.035)';
+
             const files = e.dataTransfer.files;
+
             if (files.length > 0) {
                 imageInput.files = files;
+
                 const event = new Event('change', { bubbles: true });
                 imageInput.dispatchEvent(event);
             }
@@ -358,10 +590,8 @@
         // Auto-hide loading on page load
         window.addEventListener('load', function() {
             loading.style.display = 'none';
-            if (submitBtn) {
-                submitBtn.disabled = false;
-            }
         });
     </script>
+
 </body>
 </html>

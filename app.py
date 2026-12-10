@@ -1,200 +1,466 @@
+
 import streamlit as st
 import numpy as np
 from keras.preprocessing import image
 import pickle
 import os
 from PIL import Image
-import io
 
-# Set page config
+# ---------------- PAGE CONFIG ----------------
+
 st.set_page_config(
-    page_title="🫁 Pneumonia  Recognition App",
+    page_title="PneumoAI | X-Ray Analysis",
     page_icon="🫁",
-    layout="centered"
+    layout="wide"
 )
 
-# Custom CSS for better styling
+# ---------------- PROFESSIONAL CSS ----------------
+
 st.markdown("""
 <style>
-    .main-header {
-        text-align: center;
-        color: #2E86AB;
-        font-size: 3rem;
-        margin-bottom: 1rem;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
+.stApp {
+    background:
+        radial-gradient(circle at 10% 10%, #172b45 0%, transparent 35%),
+        #080f1d;
+    color: #f1f5f9;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+
+.block-container {
+    max-width: 1050px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+.hero {
+    text-align: center;
+    padding: 35px 15px 25px;
+}
+
+.logo {
+    display: inline-block;
+    padding: 15px 19px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    font-size: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px #2563eb44;
+}
+
+.tag {
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    color: #f8fafc;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    margin: 14px 0;
+    letter-spacing: -1.5px;
+}
+
+.hero h1 span {
+    color: #38bdf8;
+}
+
+.hero p {
+    color: #94a3b8;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 650px;
+    margin: auto;
+}
+
+.section-card {
+    background: #111e30;
+    border: 1px solid #26364c;
+    border-radius: 18px;
+    padding: 25px;
+    margin: 15px 0;
+}
+
+.section-title {
+    color: #f1f5f9;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.section-description {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+div[data-testid="stFileUploader"] {
+    background: #14243a;
+    border: 1px dashed #3b82f6;
+    border-radius: 15px;
+    padding: 15px;
+}
+
+div[data-testid="stFileUploader"] label {
+    color: #e2e8f0 !important;
+}
+
+div[data-testid="stFileUploader"] section {
+    background: transparent;
+}
+
+.stButton > button {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 13px 20px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    border: none;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px #2563eb44;
+}
+
+.result-box {
+    background: linear-gradient(145deg, #102c36, #11243a);
+    border: 1px solid #0d9488;
+    border-radius: 18px;
+    padding: 30px 20px;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.result-label {
+    color: #5eead4;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.prediction-result {
+    color: #f0fdfa;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 18px 0;
+}
+
+.confidence {
+    color: #a5f3fc;
+    font-size: 16px;
+}
+
+.info-box {
+    background: #14243a;
+    border: 1px solid #263d5a;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+.info-box h4 {
+    color: #93c5fd;
+    margin-bottom: 10px;
+}
+
+.info-box p {
+    color: #aab8cb;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 30px 0 10px;
+    border-top: 1px solid #26364c;
+    margin-top: 40px;
+}
+
+#MainMenu, footer {
+    visibility: hidden;
+}
+
+@media(max-width: 600px) {
+    .hero h1 {
+        font-size: 30px;
     }
-    .subtitle {
-        text-align: center;
-        color: #666;
-        font-size: 1.2rem;
-        margin-bottom: 2rem;
+    .section-card {
+        padding: 17px;
     }
-    .result-box {
-        padding: 2rem;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 15px;
-        text-align: center;
-        margin: 1rem 0;
-    }
-    .prediction-result {
-        font-size: 4rem;
-        font-weight: bold;
-        margin: 1rem 0;
-    }
-    .confidence-score {
-        font-size: 1.2rem;
-        opacity: 0.9;
-    }
-    .stFileUploader > div > div > div {
-        text-align: center;
-    }
+}
 </style>
 """, unsafe_allow_html=True)
 
-# Cache the model loading
+
+# ---------------- MODEL LOADING ----------------
+
 @st.cache_resource
 def load_model():
-    """Load the trained model"""
     model_path = 'pneumonia.pkl'
+
     try:
         with open(model_path, 'rb') as file:
             classifier = pickle.load(file)
-        st.success("✅ Model loaded successfully!")
+
         return classifier
+
     except FileNotFoundError:
-        st.error(f"❌ Model file '{model_path}' not found. Please ensure the file exists.")
-        return None
-    except Exception as e:
-        st.error(f"❌ Error loading model: {str(e)}")
+        st.error("Model file pneumonia.pkl was not found.")
         return None
 
-# Result mapping for digit classes
-ResultMap = {0: 'Patient is normal', 1: 'Patient has Pneumonia '}
+    except Exception as e:
+        st.error(f"Error loading model: {str(e)}")
+        return None
+
+
+# ---------------- RESULT MAPPING ----------------
+
+ResultMap = {
+    0: 'Patient is Normal',
+    1: 'Patient has Pneumonia'
+}
+
+
+# ---------------- IMAGE PREPROCESSING ----------------
 
 def preprocess_image(uploaded_file):
-    """Preprocess the uploaded image for prediction"""
+
     try:
-        # Convert uploaded file to PIL Image
         pil_image = Image.open(uploaded_file)
-        
-        # Convert to RGB if needed
+
         if pil_image.mode != 'RGB':
             pil_image = pil_image.convert('RGB')
-        
-        # Save temporarily for keras preprocessing
+
         temp_path = 'temp_image.png'
         pil_image.save(temp_path)
-        
-        # Load and preprocess with keras
-        test_image = image.load_img(temp_path, target_size=(64, 64))
+
+        test_image = image.load_img(
+            temp_path,
+            target_size=(64, 64)
+        )
+
         test_image_array = image.img_to_array(test_image)
-        
-        # Reshape for prediction (add batch dimension)
-        test_image_array_exp_dim = np.expand_dims(test_image_array, axis=0)
-        
-        # Clean up temporary file
+
+        test_image_array_exp_dim = np.expand_dims(
+            test_image_array,
+            axis=0
+        )
+
         if os.path.exists(temp_path):
             os.remove(temp_path)
-            
+
         return test_image_array_exp_dim, pil_image
-    
+
     except Exception as e:
-        st.error(f"❌ Error preprocessing image: {str(e)}")
+        st.error(f"Error preprocessing image: {str(e)}")
         return None, None
 
+
+# ---------------- PREDICTION ----------------
+
 def predict_digit(processed_image, classifier):
-    """Predict the digit from the processed image"""
+
     if classifier is None:
         return "Model not loaded", 0.0
-    
+
     try:
-        # Make prediction
         result = classifier.predict(processed_image)
+
         predicted_class = np.argmax(result)
+
         predicted_digit = ResultMap[predicted_class]
-        
-        # Calculate confidence (probability of predicted class)
+
         confidence = float(np.max(result) * 100)
-        
+
         return predicted_digit, confidence
-    
+
     except Exception as e:
-        st.error(f"❌ Error making prediction: {str(e)}")
+        st.error(f"Error making prediction: {str(e)}")
         return "Error in prediction", 0.0
 
+
+# ---------------- MAIN APPLICATION ----------------
+
 def main():
-    """Main Streamlit app"""
-    
-    # Header
-    st.markdown('<h1 class="main-header">🫁 Pneumonia  Recognition App</h1>', unsafe_allow_html=True)
-    st.markdown('<p class="subtitle">Upload an image of a x_ray of patient and get instant AI-powered recognition!</p>', unsafe_allow_html=True)
-    
-    # Load model
-    classifier = load_model()
-    
-    # Instructions
-    with st.expander("📋 Instructions", expanded=False):
-        st.write("""
-        - Upload a clear image of a x_ray
-        - Supported formats: JPG, PNG, JPEG, jfif
-        - Image will be automatically resized to 64x64 pixels
-        - The AI model will predict the digit and show confidence score
-        """)
-    
-    # File uploader
-    st.markdown("### 📁 Upload Your Image")
-    uploaded_file = st.file_uploader(
-        "Choose an image file", 
-        type=['png', 'jpg', 'jpeg','jfif'],
-        help="Upload a clear image of a handwritten digit"
-    )
-    
-    if uploaded_file is not None:
-        # Display uploaded image
-        col1, col2, col3 = st.columns([1, 2, 1])
-        with col2:
-            st.image(uploaded_file, caption="Uploaded Image", use_column_width=True)
-        
-        # Process and predict
-        if st.button("🚀 Predict Pneumonia ", type="primary", use_container_width=True):
-            if classifier is not None:
-                with st.spinner("🔄 Processing your image..."):
-                    # Preprocess image
-                    processed_image, pil_image = preprocess_image(uploaded_file)
-                    
-                    if processed_image is not None:
-                        # Make prediction
-                        prediction, confidence = predict_digit(processed_image, classifier)
-                        
-                        if prediction != "Error in prediction" and prediction != "Model not loaded":
-                            # Display result
-                            st.markdown(f"""
-                            <div class="result-box">
-                                <h3>🎯 Prediction Result</h3>
-                                <div class="prediction-result">{prediction}</div>
-                                <p>The AI model predicts this digit is: <strong>{prediction}</strong></p>
-                                <p class="confidence-score">Confidence: {confidence:.1f}%</p>
-                            </div>
-                            """, unsafe_allow_html=True)
-                            
-                            # Show processed image info
-                            st.success(f"✅ Successfully processed and predicted: **{prediction}** with {confidence:.1f}% confidence")
-                            
-                        else:
-                            st.error(f"❌ {prediction}")
-                    else:
-                        st.error("❌ Failed to process the image. Please try a different image.")
-            else:
-                st.error("❌ Model not available. Please check if the model file exists.")
-    
-    # Footer
-    st.markdown("---")
+
+    # HEADER
+
     st.markdown("""
-    <div style='text-align: center; color: #666; padding: 1rem;'>
-        <p>Built with ❤️ using Streamlit</p>
-        <p>Upload a digit image to see the magic! ✨</p>
+    <div class="hero">
+        <div class="logo">🫁</div>
+        <div class="tag">ARTIFICIAL INTELLIGENCE · DEEP LEARNING</div>
+        <h1>Pneumo<span>AI</span></h1>
+        <p>
+            Intelligent chest X-ray image analysis powered by
+            Convolutional Neural Networks. Upload an X-ray image
+            to see the model's prediction.
+        </p>
     </div>
     """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # LOAD MODEL
+
+    classifier = load_model()
+
+    if classifier is not None:
+        st.success("AI Model loaded successfully")
+
+    # INSTRUCTIONS
+
+    with st.expander("📋 How to use PneumoAI"):
+
+        st.markdown("""
+        **Follow these steps:**
+
+        1. Upload a chest X-ray image.
+        2. Supported formats: JPG, JPEG, PNG and JFIF.
+        3. Preview your uploaded image.
+        4. Click Analyze X-Ray.
+        5. View the model's prediction and confidence score.
+
+        The image is resized to 64 × 64 pixels before prediction.
+        """)
+
+    # UPLOAD SECTION
+
+    st.markdown("""
+    <div class="section-card">
+        <div class="section-title">📁 Upload Chest X-Ray</div>
+        <div class="section-description">
+            Select a clear chest X-ray image from your device.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    uploaded_file = st.file_uploader(
+        "Choose your X-ray image",
+        type=['png', 'jpg', 'jpeg', 'jfif'],
+        help="Upload a chest X-ray image"
+    )
+
+    if uploaded_file is not None:
+
+        st.markdown("### Image Preview")
+
+        col1, col2, col3 = st.columns([1, 2, 1])
+
+        with col2:
+            st.image(
+                uploaded_file,
+                caption="Uploaded Chest X-Ray",
+                use_container_width=True
+            )
+
+        st.markdown("")
+
+        if st.button(
+            "🔍 Analyze X-Ray",
+            type="primary",
+            use_container_width=True
+        ):
+
+            if classifier is not None:
+
+                with st.spinner("AI model is analyzing the image..."):
+
+                    uploaded_file.seek(0)
+
+                    processed_image, pil_image = preprocess_image(
+                        uploaded_file
+                    )
+
+                    if processed_image is not None:
+
+                        prediction, confidence = predict_digit(
+                            processed_image,
+                            classifier
+                        )
+
+                        if prediction not in [
+                            "Error in prediction",
+                            "Model not loaded"
+                        ]:
+
+                            st.markdown(f"""
+                            <div class="result-box">
+                                <div class="result-label">
+                                    MODEL PREDICTION COMPLETE
+                                </div>
+                                <div class="prediction-result">
+                                    {prediction}
+                                </div>
+                                <div class="confidence">
+                                    Confidence Score: {confidence:.1f}%
+                                </div>
+                            </div>
+                            """, unsafe_allow_html=True)
+
+                            st.success(
+                                f"Prediction: {prediction} | "
+                                f"Confidence: {confidence:.1f}%"
+                            )
+
+                        else:
+                            st.error(prediction)
+
+                    else:
+                        st.error(
+                            "Failed to process the image. "
+                            "Please try another image."
+                        )
+
+            else:
+                st.error("Model not available. Check pneumonia.pkl.")
+
+    # INFORMATION SECTION
+
+    st.markdown("""
+    <div class="info-box">
+        <h4>🧠 About the Technology</h4>
+        <p>
+            PneumoAI uses a Convolutional Neural Network (CNN)
+            to analyze image patterns and generate a prediction.
+            The model processes the uploaded image and identifies
+            one of two trained classes.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.warning(
+        "For educational and research purposes only. "
+        "This model is not a medical diagnostic tool. "
+        "Always consult a qualified healthcare professional."
+    )
+
+    # FOOTER
+
+    st.markdown("""
+    <div class="footer">
+        Built with ❤️ using Python, Streamlit & CNN
+        <br><br>
+        PneumoAI · Deep Learning Project
+    </div>
+    """, unsafe_allow_html=True)
+
 
 if __name__ == "__main__":
     main()
