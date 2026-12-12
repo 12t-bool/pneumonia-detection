@@ -4,3 +4,4 @@ keras
 Pillow
 numpy
 scikit-learn
+google-genai
