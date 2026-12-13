@@ -1,3 +1,4 @@
+\
 import streamlit as st
 import numpy as np
 from keras.preprocessing import image
@@ -63,14 +64,6 @@ section[data-testid="stSidebar"] {
 
 section[data-testid="stSidebar"] * {
     color: var(--text);
-}
-
-.app-shell {
-    background: rgba(17,26,44,0.90);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 34px 34px 26px 34px;
-    box-shadow: 0 25px 80px rgba(0,0,0,0.35);
 }
 
 .brand-mark {
@@ -241,6 +234,7 @@ section[data-testid="stSidebar"] * {
     max-width: 560px;
     margin: 0 auto;
     z-index: 1000000;
+    animation: popIn 0.4s ease-out;
 }
 
 .result-card {
@@ -250,15 +244,20 @@ section[data-testid="stSidebar"] * {
     background: linear-gradient(145deg, #0f2f2c, #11233a);
     border: 1px solid rgba(16,185,129,0.55);
     box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    animation: popIn 0.4s ease-out;
 }
 
 @keyframes popIn {
-    from { opacity: 0; transform: translateY(-30px) scale(0.95); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+    from {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
-/* CLOSE (CROSS) BUTTON */
+/* CLOSE BUTTON */
 .result-close {
     position: absolute;
     top: 10px;
@@ -337,12 +336,13 @@ section[data-testid="stSidebar"] * {
     .block-container {
         padding: 1rem 0.7rem 2rem 0.7rem;
     }
-    .app-shell {
-        padding: 23px 16px;
-        border-radius: 18px;
-    }
+
     .hero h1 {
         font-size: 29px;
+    }
+
+    .result-card {
+        padding: 22px 35px;
     }
 }
 </style>
@@ -356,28 +356,33 @@ def get_default_api_key():
             return st.secrets["GEMINI_API_KEY"]
     except Exception:
         pass
+
     return os.getenv("GEMINI_API_KEY", "")
 
 
 # LOAD MODEL
 @st.cache_resource
 def load_model():
-    model_path = 'pneumonia.pkl'
+    model_path = "pneumonia.pkl"
+
     try:
-        with open(model_path, 'rb') as file:
+        with open(model_path, "rb") as file:
             classifier = pickle.load(file)
+
         return classifier
+
     except FileNotFoundError:
         st.error(f"❌ Model file '{model_path}' not found.")
         return None
+
     except Exception as e:
         st.error(f"❌ Error loading model: {str(e)}")
         return None
 
 
 ResultMap = {
-    0: 'Patient is Normal',
-    1: 'Patient has Pneumonia'
+    0: "Patient is Normal",
+    1: "Patient has Pneumonia"
 }
 
 
@@ -385,6 +390,7 @@ ResultMap = {
 def is_chest_xray(uploaded_file, api_key):
     try:
         client = genai.Client(api_key=api_key)
+
         image_bytes = uploaded_file.getvalue()
         mime_type = uploaded_file.type if uploaded_file.type else "image/jpeg"
 
@@ -404,6 +410,7 @@ def is_chest_xray(uploaded_file, api_key):
         )
 
         answer = response.text.strip().upper()
+
         return answer.startswith("YES"), None
 
     except Exception as e:
@@ -414,12 +421,13 @@ def is_chest_xray(uploaded_file, api_key):
 def preprocess_image(uploaded_file):
     try:
         uploaded_file.seek(0)
+
         pil_image = Image.open(uploaded_file)
 
-        if pil_image.mode != 'RGB':
-            pil_image = pil_image.convert('RGB')
+        if pil_image.mode != "RGB":
+            pil_image = pil_image.convert("RGB")
 
-        temp_path = 'temp_image.png'
+        temp_path = "temp_image.png"
         pil_image.save(temp_path)
 
         test_image = image.load_img(
@@ -428,6 +436,7 @@ def preprocess_image(uploaded_file):
         )
 
         test_image_array = image.img_to_array(test_image)
+
         test_image_array_exp_dim = np.expand_dims(
             test_image_array,
             axis=0
@@ -450,6 +459,7 @@ def predict_pneumonia(processed_image, classifier):
 
     try:
         result = classifier.predict(processed_image)
+
         predicted_class = np.argmax(result)
         predicted_label = ResultMap[predicted_class]
         confidence = float(np.max(result) * 100)
@@ -468,6 +478,7 @@ def main():
 
     # SIDEBAR
     with st.sidebar:
+
         st.markdown("## 🫁 PneumoAI")
         st.caption("CHEST X-RAY INTELLIGENCE")
         st.markdown("---")
@@ -477,16 +488,19 @@ def main():
         if default_key:
             st.success("✅ Gemini API Key loaded from secrets.")
             api_key = default_key
+
         else:
             api_key = st.text_input(
                 "Gemini API Key",
                 type="password",
                 help="Add GEMINI_API_KEY to .streamlit/secrets.toml to load automatically."
             )
+
             st.caption("Get a free API key from Google AI Studio.")
 
         st.markdown("---")
         st.markdown("### Analysis pipeline")
+
         st.markdown("""
         **01 · Image verification**
 
@@ -505,8 +519,6 @@ def main():
         st.caption("Built with Streamlit · Gemini AI · Python")
 
     # MAIN DESIGN
-    st.markdown('<div class="app-shell">', unsafe_allow_html=True)
-
     st.markdown("""
     <div class="hero">
         <div class="brand-mark">🫁</div>
@@ -556,7 +568,10 @@ def main():
         unsafe_allow_html=True
     )
 
-    with st.expander("📋 View image requirements and instructions", expanded=True):
+    with st.expander(
+        "📋 View image requirements and instructions",
+        expanded=True
+    ):
         st.markdown("""
         <div class="instructions-card">
             <h3>Upload checklist</h3>
@@ -580,7 +595,7 @@ def main():
 
     uploaded_file = st.file_uploader(
         "Drop your image here or browse files",
-        type=['png', 'jpg', 'jpeg', 'jfif'],
+        type=["png", "jpg", "jpeg", "jfif"],
         help="Upload a clear chest X-ray image."
     )
 
@@ -621,7 +636,9 @@ def main():
                 st.stop()
 
             # STEP 1: GEMINI VERIFICATION
-            with st.spinner("🔍 Verifying if the image is a valid Chest X-ray..."):
+            with st.spinner(
+                "🔍 Verifying if the image is a valid Chest X-ray..."
+            ):
                 valid_xray, error_msg = is_chest_xray(
                     uploaded_file,
                     api_key
@@ -664,11 +681,15 @@ def main():
                             <details class="result-close">
                                 <summary title="Close">✕</summary>
                             </details>
+
                             <div class="result-card">
                                 <div class="result-label">ANALYSIS COMPLETE</div>
+
                                 <div class="result-value">{prediction}</div>
+
                                 <div class="result-confidence">
-                                    Model confidence: <strong>{confidence:.1f}%</strong>
+                                    Model confidence:
+                                    <strong>{confidence:.1f}%</strong>
                                 </div>
                             </div>
                         </div>
@@ -696,7 +717,6 @@ def main():
         <br><br>
         Disclaimer: This application is for educational purposes only and is
         not a substitute for professional medical diagnosis.
-    </div>
     </div>
     """, unsafe_allow_html=True)
 
