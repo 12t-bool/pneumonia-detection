@@ -1,4 +1,3 @@
-\
 import streamlit as st
 import numpy as np
 from keras.preprocessing import image
@@ -676,24 +675,23 @@ def main():
                         "Model not loaded"
                     ):
 
-                        st.markdown(f"""
-                        <div class="result-popup">
-                            <details class="result-close">
-                                <summary title="Close">✕</summary>
-                            </details>
-
-                            <div class="result-card">
-                                <div class="result-label">ANALYSIS COMPLETE</div>
-
-                                <div class="result-value">{prediction}</div>
-
-                                <div class="result-confidence">
-                                    Model confidence:
-                                    <strong>{confidence:.1f}%</strong>
-                                </div>
-                            </div>
-                        </div>
-                        """, unsafe_allow_html=True)
+                        # No blank lines or indentation inside this HTML,
+                        # otherwise Streamlit shows it as a code block.
+                        st.markdown(
+                            '<div class="result-popup">'
+                            '<details class="result-close">'
+                            '<summary title="Close">✕</summary>'
+                            '</details>'
+                            '<div class="result-card">'
+                            '<div class="result-label">ANALYSIS COMPLETE</div>'
+                            f'<div class="result-value">{prediction}</div>'
+                            '<div class="result-confidence">'
+                            f'Model confidence: <strong>{confidence:.1f}%</strong>'
+                            '</div>'
+                            '</div>'
+                            '</div>',
+                            unsafe_allow_html=True
+                        )
 
                         st.success(
                             f"Prediction complete: **{prediction}** "
