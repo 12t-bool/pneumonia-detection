@@ -1,4 +1,4 @@
-
+\
 import streamlit as st
 import numpy as np
 from keras.preprocessing import image
@@ -15,10 +15,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ---------------------------------------------------------
 # CUSTOM CSS
-# ---------------------------------------------------------
-
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -68,8 +65,6 @@ section[data-testid="stSidebar"] {
 section[data-testid="stSidebar"] * {
     color: var(--text);
 }
-
-/* HERO */
 
 .brand-mark {
     width: 58px;
@@ -131,8 +126,6 @@ section[data-testid="stSidebar"] * {
     margin: 22px 0 26px 0;
 }
 
-/* SECTIONS */
-
 .section-heading {
     font-size: 15px;
     font-weight: 700;
@@ -168,8 +161,6 @@ section[data-testid="stSidebar"] * {
     margin: 5px 0;
 }
 
-/* FEATURE CARDS */
-
 .feature-card {
     background: rgba(23,34,56,0.88);
     border: 1px solid var(--border);
@@ -191,8 +182,6 @@ section[data-testid="stSidebar"] * {
     color: var(--muted);
     margin: 0;
 }
-
-/* FILE UPLOADER */
 
 [data-testid="stFileUploader"] {
     background: rgba(99,102,241,0.035);
@@ -216,8 +205,6 @@ section[data-testid="stSidebar"] * {
     background: transparent;
 }
 
-/* BUTTON */
-
 .stButton > button {
     width: 100%;
     min-height: 51px;
@@ -238,8 +225,7 @@ section[data-testid="stSidebar"] * {
     border: none;
 }
 
-/* RESULT CARD */
-
+/* RESULT POPUP */
 .result-popup {
     position: fixed;
     top: 4rem;
@@ -248,16 +234,16 @@ section[data-testid="stSidebar"] * {
     max-width: 560px;
     margin: 0 auto;
     z-index: 1000000;
+    animation: popIn 0.4s ease-out;
 }
 
 .result-card {
-    padding: 26px 25px;
+    padding: 22px 48px;
     text-align: center;
     border-radius: 18px;
     background: linear-gradient(145deg, #0f2f2c, #11233a);
     border: 1px solid rgba(16,185,129,0.55);
     box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    animation: popIn 0.4s ease-out;
 }
 
 @keyframes popIn {
@@ -271,6 +257,41 @@ section[data-testid="stSidebar"] * {
     }
 }
 
+/* CLOSE BUTTON */
+.result-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+}
+
+.result-close summary {
+    list-style: none;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    color: #f1f5f9;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.result-close summary::-webkit-details-marker {
+    display: none;
+}
+
+.result-close summary:hover {
+    background: rgba(239,68,68,0.75);
+}
+
+.result-close[open],
+.result-close[open] ~ .result-card {
+    display: none;
+}
+
 .result-label {
     color: #6ee7b7;
     font-size: 11px;
@@ -282,7 +303,7 @@ section[data-testid="stSidebar"] * {
 .result-value {
     font-size: clamp(22px, 4vw, 30px);
     font-weight: 800;
-    margin: 12px 0;
+    margin: 8px 0;
     color: #6ee7b7;
 }
 
@@ -321,17 +342,14 @@ section[data-testid="stSidebar"] * {
     }
 
     .result-card {
-        padding: 22px 15px;
+        padding: 22px 35px;
     }
 }
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------------------------------------------------------
 # API KEY HANDLING
-# ---------------------------------------------------------
-
 def get_default_api_key():
     try:
         if "GEMINI_API_KEY" in st.secrets:
@@ -342,10 +360,7 @@ def get_default_api_key():
     return os.getenv("GEMINI_API_KEY", "")
 
 
-# ---------------------------------------------------------
 # LOAD MODEL
-# ---------------------------------------------------------
-
 @st.cache_resource
 def load_model():
     model_path = "pneumonia.pkl"
@@ -371,21 +386,13 @@ ResultMap = {
 }
 
 
-# ---------------------------------------------------------
 # GEMINI VERIFICATION
-# ---------------------------------------------------------
-
 def is_chest_xray(uploaded_file, api_key):
     try:
         client = genai.Client(api_key=api_key)
 
         image_bytes = uploaded_file.getvalue()
-
-        mime_type = (
-            uploaded_file.type
-            if uploaded_file.type
-            else "image/jpeg"
-        )
+        mime_type = uploaded_file.type if uploaded_file.type else "image/jpeg"
 
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
@@ -395,11 +402,9 @@ def is_chest_xray(uploaded_file, api_key):
                     mime_type=mime_type
                 ),
                 (
-                    "Is this image a medical chest X-ray radiograph showing "
-                    "human lungs/ribcage? Reply with ONLY 'YES' or 'NO'. "
-                    "If it is a normal photo, screenshot, document, or an "
-                    "X-ray of another body part (like a hand or teeth), "
-                    "reply 'NO'."
+                    "Is this image a medical chest X-ray radiograph showing human lungs/ribcage? "
+                    "Reply with ONLY 'YES' or 'NO'. If it is a normal photo, screenshot, document, "
+                    "or an X-ray of another body part (like a hand or teeth), reply 'NO'."
                 )
             ]
         )
@@ -412,10 +417,7 @@ def is_chest_xray(uploaded_file, api_key):
         return False, str(e)
 
 
-# ---------------------------------------------------------
 # IMAGE PREPROCESSING
-# ---------------------------------------------------------
-
 def preprocess_image(uploaded_file):
     try:
         uploaded_file.seek(0)
@@ -426,7 +428,6 @@ def preprocess_image(uploaded_file):
             pil_image = pil_image.convert("RGB")
 
         temp_path = "temp_image.png"
-
         pil_image.save(temp_path)
 
         test_image = image.load_img(
@@ -451,12 +452,8 @@ def preprocess_image(uploaded_file):
         return None, None
 
 
-# ---------------------------------------------------------
 # PREDICTION
-# ---------------------------------------------------------
-
 def predict_pneumonia(processed_image, classifier):
-
     if classifier is None:
         return "Model not loaded", 0.0
 
@@ -464,9 +461,7 @@ def predict_pneumonia(processed_image, classifier):
         result = classifier.predict(processed_image)
 
         predicted_class = np.argmax(result)
-
         predicted_label = ResultMap[predicted_class]
-
         confidence = float(np.max(result) * 100)
 
         return predicted_label, confidence
@@ -476,76 +471,34 @@ def predict_pneumonia(processed_image, classifier):
         return "Error in prediction", 0.0
 
 
-# ---------------------------------------------------------
-# RESULT DISPLAY
-# ---------------------------------------------------------
-
-def show_result(prediction, confidence):
-
-    result_html = f"""
-    <div class="result-popup">
-        <div class="result-card">
-            <div class="result-label">
-                ✓ ANALYSIS COMPLETE
-            </div>
-
-            <div class="result-value">
-                {prediction}
-            </div>
-
-            <div class="result-confidence">
-                Model confidence:
-                <strong>{confidence:.1f}%</strong>
-            </div>
-        </div>
-    </div>
-    """
-
-    # Render HTML directly instead of displaying it as text.
-    st.html(result_html)
-
-
-# ---------------------------------------------------------
 # MAIN APP
-# ---------------------------------------------------------
-
 def main():
 
     default_key = get_default_api_key()
 
     # SIDEBAR
-
     with st.sidebar:
 
         st.markdown("## 🫁 PneumoAI")
-
         st.caption("CHEST X-RAY INTELLIGENCE")
-
         st.markdown("---")
 
         st.markdown("### 🔑 API Configuration")
 
         if default_key:
-
             st.success("✅ Gemini API Key loaded from secrets.")
-
             api_key = default_key
 
         else:
-
             api_key = st.text_input(
                 "Gemini API Key",
                 type="password",
-                help=(
-                    "Add GEMINI_API_KEY to "
-                    ".streamlit/secrets.toml to load automatically."
-                )
+                help="Add GEMINI_API_KEY to .streamlit/secrets.toml to load automatically."
             )
 
             st.caption("Get a free API key from Google AI Studio.")
 
         st.markdown("---")
-
         st.markdown("### Analysis pipeline")
 
         st.markdown("""
@@ -563,86 +516,53 @@ def main():
         """)
 
         st.markdown("---")
-
         st.caption("Built with Streamlit · Gemini AI · Python")
 
-    # -----------------------------------------------------
-    # HERO SECTION
-    # -----------------------------------------------------
-
+    # MAIN DESIGN
     st.markdown("""
     <div class="hero">
-
         <div class="brand-mark">🫁</div>
-
-        <div class="hero-tag">
-            ARTIFICIAL INTELLIGENCE · CNN
-        </div>
-
+        <div class="hero-tag">ARTIFICIAL INTELLIGENCE · CNN</div>
         <h1>Pneumo<span>AI</span> Recognition</h1>
-
         <p>
             See beyond the X-ray. Discover the power of AI.
-            Upload a chest X-ray and let your trained
-            Convolutional Neural Network analyze image
-            patterns associated with pneumonia.
+            Upload a chest X-ray and let your trained Convolutional Neural
+            Network analyze image patterns associated with pneumonia.
         </p>
-
     </div>
-
     <div class="divider"></div>
     """, unsafe_allow_html=True)
 
-    # -----------------------------------------------------
     # FEATURE CARDS
-    # -----------------------------------------------------
-
     col1, col2, col3 = st.columns(3)
 
     with col1:
-
         st.markdown("""
         <div class="feature-card">
             <h4>🔎 Smart verification</h4>
-            <p>
-                Gemini AI checks whether the uploaded
-                image is a chest X-ray.
-            </p>
+            <p>Gemini AI checks whether the uploaded image is a chest X-ray.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col2:
-
         st.markdown("""
         <div class="feature-card">
             <h4>🧠 CNN analysis</h4>
-            <p>
-                Your trained classification model
-                analyzes the image.
-            </p>
+            <p>Your trained classification model analyzes the image.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col3:
-
         st.markdown("""
         <div class="feature-card">
             <h4>⚡ Quick prediction</h4>
-            <p>
-                View the predicted class and
-                model confidence score.
-            </p>
+            <p>View the predicted class and model confidence score.</p>
         </div>
         """, unsafe_allow_html=True)
 
-    # LOAD MODEL
-
     classifier = load_model()
 
-    # -----------------------------------------------------
     # INSTRUCTIONS
-    # -----------------------------------------------------
-
     st.markdown(
         '<div class="section-heading">Before you upload</div>',
         unsafe_allow_html=True
@@ -652,44 +572,24 @@ def main():
         "📋 View image requirements and instructions",
         expanded=True
     ):
-
         st.markdown("""
         <div class="instructions-card">
-
             <h3>Upload checklist</h3>
-
-            <p>
-                ✓ Upload a clear medical chest X-ray showing the lungs.
-            </p>
-
-            <p>
-                ✓ Supported formats: JPG, JPEG, PNG and JFIF.
-            </p>
-
-            <p>
-                ✓ The image will be resized to 64 × 64 pixels before prediction.
-            </p>
-
-            <p>
-                ✓ Gemini AI verifies the image before your model analyzes it.
-            </p>
-
+            <p>✓ Upload a clear medical chest X-ray showing the lungs.</p>
+            <p>✓ Supported formats: JPG, JPEG, PNG and JFIF.</p>
+            <p>✓ The image will be resized to 64 × 64 pixels before prediction.</p>
+            <p>✓ Gemini AI verifies the image before your model analyzes it.</p>
         </div>
         """, unsafe_allow_html=True)
 
-    # -----------------------------------------------------
     # UPLOAD
-    # -----------------------------------------------------
-
     st.markdown(
         '<div class="section-heading">Upload your chest X-ray</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
-        '<div class="section-subtitle">'
-        'Choose an image from your device to start the analysis.'
-        '</div>',
+        '<div class="section-subtitle">Choose an image from your device to start the analysis.</div>',
         unsafe_allow_html=True
     )
 
@@ -699,10 +599,7 @@ def main():
         help="Upload a clear chest X-ray image."
     )
 
-    # -----------------------------------------------------
     # PREVIEW AND PREDICTION
-    # -----------------------------------------------------
-
     if uploaded_file is not None:
 
         st.markdown(
@@ -710,12 +607,9 @@ def main():
             unsafe_allow_html=True
         )
 
-        preview_col1, preview_col2, preview_col3 = st.columns(
-            [1, 2, 1]
-        )
+        preview_col1, preview_col2, preview_col3 = st.columns([1, 2, 1])
 
         with preview_col2:
-
             st.image(
                 uploaded_file,
                 caption=f"Selected: {uploaded_file.name}",
@@ -729,59 +623,44 @@ def main():
         ):
 
             if not api_key:
-
                 st.warning(
                     "⚠️ Please enter your Gemini API Key in the sidebar "
                     "or add it to `.streamlit/secrets.toml`."
                 )
-
                 st.stop()
 
             if classifier is None:
-
                 st.error(
-                    "❌ Model not available. "
-                    "Please check if 'pneumonia.pkl' exists."
+                    "❌ Model not available. Please check if 'pneumonia.pkl' exists."
                 )
-
                 st.stop()
 
             # STEP 1: GEMINI VERIFICATION
-
             with st.spinner(
                 "🔍 Verifying if the image is a valid Chest X-ray..."
             ):
-
                 valid_xray, error_msg = is_chest_xray(
                     uploaded_file,
                     api_key
                 )
 
             if error_msg:
-
                 st.error(f"❌ Gemini API Error: {error_msg}")
-
                 st.stop()
 
             if not valid_xray:
-
                 st.error(
                     "🚫 This does not appear to be a Chest X-ray. "
                     "Please upload a valid chest X-ray image."
                 )
-
                 st.stop()
 
             st.success(
-                "✅ Valid Chest X-ray confirmed! "
-                "Running Pneumonia model..."
+                "✅ Valid Chest X-ray confirmed! Running Pneumonia model..."
             )
 
-            # STEP 2: CNN MODEL PREDICTION
-
-            with st.spinner(
-                "🧠 Analyzing chest X-ray for pneumonia..."
-            ):
+            # STEP 2: ORIGINAL MODEL PREDICTION
+            with st.spinner("🧠 Analyzing chest X-ray for pneumonia..."):
 
                 processed_image, _ = preprocess_image(uploaded_file)
 
@@ -797,11 +676,24 @@ def main():
                         "Model not loaded"
                     ):
 
-                        # DISPLAY THE RESULT CARD
-                        show_result(
-                            prediction,
-                            confidence
-                        )
+                        st.markdown(f"""
+                        <div class="result-popup">
+                            <details class="result-close">
+                                <summary title="Close">✕</summary>
+                            </details>
+
+                            <div class="result-card">
+                                <div class="result-label">ANALYSIS COMPLETE</div>
+
+                                <div class="result-value">{prediction}</div>
+
+                                <div class="result-confidence">
+                                    Model confidence:
+                                    <strong>{confidence:.1f}%</strong>
+                                </div>
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
 
                         st.success(
                             f"Prediction complete: **{prediction}** "
@@ -809,38 +701,22 @@ def main():
                         )
 
                     else:
-
                         st.error(f"❌ {prediction}")
 
                 else:
-
                     st.error(
                         "❌ Failed to process the image. "
                         "Please try a different image."
                     )
 
-    # -----------------------------------------------------
     # FOOTER
-    # -----------------------------------------------------
-
     st.markdown("""
     <div class="footer-custom">
-
-        <strong style="color:#a5b4fc;">
-            🫁 PneumoAI
-        </strong>
-
-        <br>
-
-        Powered by Convolutional Neural Networks (CNN),
-        Streamlit & Gemini AI.
-
+        <strong style="color:#a5b4fc;">🫁 PneumoAI</strong><br>
+        Powered by Convolutional Neural Networks (CNN), Streamlit & Gemini AI.
         <br><br>
-
-        Disclaimer: This application is for educational
-        purposes only and is not a substitute for
-        professional medical diagnosis.
-
+        Disclaimer: This application is for educational purposes only and is
+        not a substitute for professional medical diagnosis.
     </div>
     """, unsafe_allow_html=True)
 
